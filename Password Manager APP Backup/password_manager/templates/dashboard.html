@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tableau de bord - Gestionnaire de mots de passe</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="icon" type="image/x-icon" href="../static/img/vecteezy_protection-icon-security-icon-3d-rendering_24825937.png">
+</head>
+<body class="bg-gray-900 min-h-screen">
+  <div class="container mx-auto px-4 py-8">
+    <header class="flex justify-between items-center mb-8 backdrop-blur-md bg-white/10 border border-white/10 rounded-xl p-4">
+      <h1 class="text-2xl font-bold text-white">
+        <img src="../static/img/vecteezy_protection-icon-security-icon-3d-rendering_24825937.png" alt="Logo" class="h-12 w-12 inline-block mr-2">
+        Gestionnaire des Mots de Passe
+      </h1>
+      <div class="flex space-x-4">
+        <a href="{{ url_for('add_password') }}" 
+           class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg transition-colors border border-white/20 hover:border-white/30">
+          <i class="fas fa-plus mr-2"></i>Ajouter
+        </a>
+        <a href="{{ url_for('logout') }}" 
+           class="bg-red-500 hover:bg-red-500/50 text-white px-4 py-2 rounded-lg transition-colors border border-white/20 hover:border-white/30">
+          <i class="fas fa-sign-out-alt mr-2"></i>Déconnexion
+        </a>
+      </div>
+    </header>
+
+    <div class="backdrop-blur-md bg-white/10 border border-white/10 rounded-lg shadow overflow-hidden">
+      <table class="min-w-full divide-y divide-white/20">
+        <thead class="bg-white/10">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Site Web</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Identifiant</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Mot de passe</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-white/20">
+          {% if passwords %}
+            {% for p in passwords %}
+              <tr class="password-entry hover:bg-white/5 transition-colors" 
+                  data-id="{{ p.id }}"
+                  data-website="{{ p.website }}"
+                  data-username="{{ p.login }}">
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="flex items-center">
+                    <div class="flex-shrink-0 h-10 w-10 bg-indigo-100/20 rounded-full flex items-center justify-center">
+                      <i class="fas fa-globe text-indigo-300"></i>
+                    </div>
+                    <div class="ml-4">
+                      <div class="text-sm font-medium text-white">{{ p.website }}</div>
+                      <div class="text-sm text-gray-300">{{ p.updated_at }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="text-sm text-white">{{ p.login }}</div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="flex items-center">
+                    <span class="password-value text-white">••••••••</span>
+                    <button class="show-password ml-2 text-blue-300 hover:text-blue-100">
+                      <i class="far fa-eye"></i>
+                    </button>
+                    <button class="copy-password ml-2 text-gray-300 hover:text-gray-100">
+                      <i class="far fa-copy"></i>
+                    </button>
+                  </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <button class="edit-password text-blue-300 hover:text-blue-100 mr-3">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="delete-password text-red-300 hover:text-red-100">
+                    <i class="fas fa-trash-alt"></i>
+                  </button>
+                </td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="4" class="px-6 py-4 text-center">
+                <div class="flex flex-col items-center justify-center py-12">
+                  <i class="fas fa-lock-open text-4xl text-gray-400 mb-4"></i>
+                  <p class="text-lg font-medium text-white">Aucun mot de passe enregistré</p>
+                  <p class="text-sm text-gray-300 mt-2 mb-4">Commencez par ajouter votre premier mot de passe</p>
+                  <a href="{{ url_for('add_password') }}" 
+                     class="px-4 py-2 bg-white/20 hover:bg-white/30 text-white rounded-lg transition-colors border border-white/20 hover:border-white/30">
+                    <i class="fas fa-plus mr-2"></i>Ajouter un mot de passe
+                  </a>
+                </div>
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal container (for delete confirmation) -->
+  <div id="modal-container" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-gray-800 rounded-lg p-6 max-w-sm w-full">
+      <h3 class="text-lg font-bold text-white mb-4">Confirm Deletion</h3>
+      <p class="text-gray-300 mb-6">Are you sure you want to delete this password?</p>
+      <div class="flex justify-end space-x-3">
+        <button id="cancel-delete" class="px-4 py-2 rounded-lg bg-gray-600 text-white">
+          Cancel
+        </button>
+        <button id="confirm-delete" class="px-4 py-2 rounded-lg bg-red-500 text-white">
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading spinner -->
+  <div id="global-spinner" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white"></div>
+  </div>
+
+  <!-- Toast notification container -->
+  <div id="toast" class="fixed bottom-4 right-4 px-4 py-2 rounded-lg shadow-lg text-white hidden"></div>
+
+  <script src="{{ url_for('static', filename='js/shared/ui-helpers.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/passwords/dashboard.js') }}"></script>
+
+  <style>
+    .password-entry {
+      transition: all 0.3s ease;
+    }
+    
+    .password-entry input[type="text"],
+    .password-entry input[type="password"] {
+      background-color: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: white;
+      transition: all 0.2s ease;
+    }
+    
+    .password-entry input[type="text"]:focus,
+    .password-entry input[type="password"]:focus {
+      outline: 2px solid #3b82f6;
+      outline-offset: 2px;
+    }
+
+    ::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin {
+      animation: spin 1s linear infinite;
+    }
+  </style>
+</body>
+</html>

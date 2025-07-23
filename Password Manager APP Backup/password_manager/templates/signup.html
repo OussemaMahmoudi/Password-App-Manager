@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Inscription</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="icon" type="image/x-icon" href="../static/img/vecteezy_protection-icon-security-icon-3d-rendering_24825937.png">
+</head>
+<body class="bg-gray-900 min-h-screen flex items-center justify-center px-4 py-10">
+
+  <!-- Modified container with glass effect -->
+  <div class="w-full max-w-6xl rounded-3xl shadow-2xl grid grid-cols-1 md:grid-cols-2">
+    
+    <!-- Left panel (glass background) -->
+    <div class="bg-gray-800/70 backdrop-blur-md border border-white/10 p-10 flex flex-col justify-center items-start text-white rounded-l-3xl">
+      <h1 class="text-3xl font-bold mb-4">Gestionnaire des Mots de Passe</h1>
+      <p class="text-gray-300 text-lg leading-relaxed">
+        Inscrivez-vous pour accéder à toutes nos fonctionnalités.<br/> C'est rapide et facile !
+      </p>
+      <img src="../static/img/vecteezy_protection-icon-security-icon-3d-rendering_24825937.png" alt="Logo" 
+           class="mt-10 w-44 md:w-40 lg:w-46 xl:w-[300px] max-w-full mx-auto transition-transform duration-300 hover:scale-105" />
+    </div>
+
+    <!-- Right panel (glass background) -->
+    <div class="bg-white/20 backdrop-blur-md border-l border-white/10 p-10 rounded-r-3xl">
+      <h1 class="text-3xl md:text-4xl font-bold text-white mb-8">Créer un compte</h1>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="mb-4 p-3 rounded-lg text-sm font-medium {% if category == 'error' %}bg-red-100/80 text-red-700{% else %}bg-green-100/80 text-green-700{% endif %}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form id="registerForm" action="{{ url_for('signup') }}" method="POST" class="space-y-5" novalidate>
+        
+        <div>
+          <label for="username" class="block font-medium mb-1 text-white">Nom d'utilisateur</label>
+          <div class="relative">
+            <input type="text" name="username" id="username" required
+                   class="w-full px-4 py-2 pr-10 rounded-xl border border-white/20 bg-white/20 text-white placeholder-gray-300 focus:ring-2 focus:ring-blue-500 focus:outline-none transition-colors duration-200"
+                   placeholder="ex: Nom et prénom" />
+            <span id="usernameIcon" class="absolute right-3 top-1/2 transform -translate-y-1/2"></span>
+            <div id="usernameError" class="absolute left-full ml-3 top-1/2 -translate-y-1/2 bg-red-600 text-white text-sm rounded-lg px-3 py-1 shadow-lg hidden whitespace-nowrap">
+              Minimum 3 caractères
+              <div class="absolute top-1/2 -translate-y-1/2 -left-1 w-2 h-2 bg-red-600 transform rotate-45"></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="email" class="block font-medium mb-1 text-white">Email</label>
+          <div class="relative">
+            <input type="email" name="email" id="email" required
+                   class="w-full px-4 py-2 pr-10 rounded-xl border border-white/20 bg-white/20 text-white placeholder-gray-300 focus:ring-2 focus:ring-blue-500 focus:outline-none transition-colors duration-200"
+                   placeholder="ex: monemail@exemple.com" />
+            <span id="emailIcon" class="absolute right-3 top-1/2 transform -translate-y-1/2"></span>
+            <div id="emailError" class="absolute left-full ml-3 top-1/2 -translate-y-1/2 bg-red-600 text-white text-sm rounded-lg px-3 py-1 shadow-lg hidden whitespace-nowrap">
+              Email invalide
+              <div class="absolute top-1/2 -translate-y-1/2 -left-1 w-2 h-2 bg-red-600 transform rotate-45"></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="password" class="block font-medium mb-1 text-white">Mot de passe</label>
+          <div class="relative">
+            <input type="password" name="password" id="password" required
+                   class="w-full px-4 py-2 pr-16 rounded-xl border border-white/20 bg-white/20 text-white placeholder-gray-300 focus:ring-2 focus:ring-blue-500 focus:outline-none transition-colors duration-200"
+                   placeholder="Minimum 6 caractères" />
+            <div class="absolute right-3 top-1/2 transform -translate-y-1/2 flex items-center space-x-2">
+              <span id="passwordIcon"></span>
+                <button type="button" id="togglePasswordBtn" class="text-gray-300 hover:text-white">
+                  <i class="far fa-eye" id="passwordEye"></i>
+                 </button>
+            </div>
+            <div id="passwordError" class="absolute left-full ml-3 top-1/2 -translate-y-1/2 bg-red-600 text-white text-sm rounded-lg px-3 py-1 shadow-lg hidden whitespace-nowrap">
+              Minimum 6 caractères
+              <div class="absolute top-1/2 -translate-y-1/2 -left-1 w-2 h-2 bg-red-600 transform rotate-45"></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="confirm_password" class="block font-medium mb-1 text-white">Confirmer le mot de passe</label>
+          <div class="relative">
+            <input type="password" name="confirm_password" id="confirm_password" required
+                   class="w-full px-4 py-2 pr-10 rounded-xl border border-white/20 bg-white/20 text-white placeholder-gray-300 focus:ring-2 focus:ring-blue-500 focus:outline-none transition-colors duration-200"
+                   placeholder="Retapez votre mot de passe" />
+            <span id="confirmIcon" class="absolute right-3 top-1/2 transform -translate-y-1/2"></span>
+            <div id="confirmError" class="absolute left-full ml-3 top-1/2 -translate-y-1/2 bg-red-600 text-white text-sm rounded-lg px-3 py-1 shadow-lg hidden whitespace-nowrap">
+              Ne correspondent pas
+              <div class="absolute top-1/2 -translate-y-1/2 -left-1 w-2 h-2 bg-red-600 transform rotate-45"></div>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit"
+                class="w-full bg-white/20 hover:bg-white/30 text-white py-3 rounded-full transition-colors duration-200 font-semibold tracking-wide border border-white/20 hover:border-white/30">
+          S'inscrire
+        </button>
+      </form>
+
+      <p class="text-sm mt-6 text-center text-gray-300">
+        Déjà inscrit ? 
+        <a href="{{ url_for('signin') }}" class="text-white font-medium hover:underline">Connexion</a>
+      </p>
+    </div>
+  </div>
+
+ <!-- At the bottom of the body -->
+<script src="{{ url_for('static', filename='js/shared/ui-helpers.js') }}"></script>
+<script src="{{ url_for('static', filename='js/shared/form-validation.js') }}"></script>
+<!-- Then load your page-specific JS -->
+<script type="module" src="{{ url_for('static', filename='js/auth/signup.js') }}"></script>
+
+</body>
+</html>
